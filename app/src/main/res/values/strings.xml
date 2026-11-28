@@ -1,0 +1,22 @@
+<resources>
+    <string name="app_name">Our Space</string>
+    <string name="login_tagline">Just Rion &amp; Sylvita</string>
+    <string name="username_label">Username</string>
+    <string name="password_label">Password</string>
+    <string name="login_button">Login</string>
+    <string name="private_app_error">This app is private 💜</string>
+    <string name="connect_cloud_title">Connect Cloud Sync</string>
+    <string name="connect_cloud_subtitle">Sign in with Google so Rion and Sylvita stay synced in real time across devices.</string>
+    <string name="sign_in_google_button">Sign in with Google</string>
+    <string name="welcome_prefix">Welcome,</string>
+    <string name="welcome_subtitle">Our private space is synced and ready.</string>
+    <string name="enter_space_button">Enter Our Space</string>
+    <string name="nav_home">Home</string>
+    <string name="nav_search">Search</string>
+    <string name="nav_reels">Reels</string>
+    <string name="nav_profile">Profile</string>
+    <string name="direct_messages_title">Messages</string>
+    <string name="logout_option">Log out</string>
+    <string name="settings_title">Settings</string>
+    <string name="dark_mode_label">Sleek Dark Mode</string>
+</resources>

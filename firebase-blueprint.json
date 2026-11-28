@@ -1,0 +1,160 @@
+{
+  "entities": {
+    "Space": {
+      "title": "Space",
+      "description": "Shared private couple workspace for Rion and Sylvita",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "description": "Firebase UID of the creator" },
+        "name": { "type": "string", "description": "Workspace display name" },
+        "memberUids": { "type": "array", "description": "Authorized Firebase UIDs (max 10)" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp" }
+      },
+      "required": ["ownerId", "name", "memberUids", "createdAt", "updatedAt"]
+    },
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Profile details for Rion or Sylvita",
+      "type": "object",
+      "properties": {
+        "profileKey": { "type": "string", "enum": ["rion", "sylvita"] },
+        "displayName": { "type": "string" },
+        "username": { "type": "string" },
+        "bio": { "type": "string" },
+        "avatarPreset": { "type": "string" },
+        "avatarBase64": { "type": "string" },
+        "ownerUid": { "type": "string" },
+        "memberUids": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["profileKey", "displayName", "username", "bio", "avatarPreset", "ownerUid", "memberUids", "createdAt", "updatedAt"]
+    },
+    "Post": {
+      "title": "Post",
+      "description": "Feed photo post shared between Rion and Sylvita",
+      "type": "object",
+      "properties": {
+        "authorKey": { "type": "string", "enum": ["rion", "sylvita"] },
+        "authorName": { "type": "string" },
+        "authorUid": { "type": "string" },
+        "caption": { "type": "string" },
+        "location": { "type": "string" },
+        "imagePreset": { "type": "string" },
+        "imageBase64": { "type": "string" },
+        "likedBy": { "type": "array" },
+        "commentCount": { "type": "integer" },
+        "memberUids": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["authorKey", "authorName", "authorUid", "caption", "likedBy", "commentCount", "memberUids", "createdAt", "updatedAt"]
+    },
+    "Comment": {
+      "title": "Comment",
+      "description": "Comment on a feed post",
+      "type": "object",
+      "properties": {
+        "postId": { "type": "string" },
+        "authorKey": { "type": "string", "enum": ["rion", "sylvita"] },
+        "authorName": { "type": "string" },
+        "authorUid": { "type": "string" },
+        "text": { "type": "string" },
+        "memberUids": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["postId", "authorKey", "authorName", "authorUid", "text", "memberUids", "createdAt"]
+    },
+    "Story": {
+      "title": "Story",
+      "description": "Full-screen story item for Rion or Sylvita",
+      "type": "object",
+      "properties": {
+        "authorKey": { "type": "string", "enum": ["rion", "sylvita"] },
+        "authorName": { "type": "string" },
+        "authorUid": { "type": "string" },
+        "caption": { "type": "string" },
+        "imagePreset": { "type": "string" },
+        "imageBase64": { "type": "string" },
+        "viewedBy": { "type": "array" },
+        "memberUids": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["authorKey", "authorName", "authorUid", "caption", "viewedBy", "memberUids", "createdAt", "updatedAt"]
+    },
+    "Reel": {
+      "title": "Reel",
+      "description": "Vertical swipe-up reel moment",
+      "type": "object",
+      "properties": {
+        "authorKey": { "type": "string", "enum": ["rion", "sylvita"] },
+        "authorName": { "type": "string" },
+        "authorUid": { "type": "string" },
+        "caption": { "type": "string" },
+        "audioTitle": { "type": "string" },
+        "imagePreset": { "type": "string" },
+        "imageBase64": { "type": "string" },
+        "accentStyle": { "type": "string", "enum": ["violet_pulse", "blue_wave", "rose_twilight"] },
+        "likedBy": { "type": "array" },
+        "memberUids": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["authorKey", "authorName", "authorUid", "caption", "audioTitle", "accentStyle", "likedBy", "memberUids", "createdAt", "updatedAt"]
+    },
+    "DirectMessage": {
+      "title": "DirectMessage",
+      "description": "Real-time direct message or shared post in couple chat",
+      "type": "object",
+      "properties": {
+        "senderKey": { "type": "string", "enum": ["rion", "sylvita"] },
+        "senderName": { "type": "string" },
+        "senderUid": { "type": "string" },
+        "text": { "type": "string" },
+        "messageType": { "type": "string", "enum": ["text", "shared_post", "heart_burst"] },
+        "sharedPostId": { "type": "string" },
+        "sharedPostAuthor": { "type": "string" },
+        "sharedPostCaption": { "type": "string" },
+        "sharedPostPreset": { "type": "string" },
+        "sharedPostImageBase64": { "type": "string" },
+        "readBy": { "type": "array" },
+        "memberUids": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["senderKey", "senderName", "senderUid", "text", "messageType", "readBy", "memberUids", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/spaces/{spaceId}": {
+      "schema": { "$ref": "#/entities/Space" },
+      "description": "Shared private couple space"
+    },
+    "/spaces/{spaceId}/profiles/{profileId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Rion and Sylvita profiles"
+    },
+    "/spaces/{spaceId}/posts/{postId}": {
+      "schema": { "$ref": "#/entities/Post" },
+      "description": "Real-time shared photo feed posts"
+    },
+    "/spaces/{spaceId}/posts/{postId}/comments/{commentId}": {
+      "schema": { "$ref": "#/entities/Comment" },
+      "description": "Comments on shared feed posts"
+    },
+    "/spaces/{spaceId}/stories/{storyId}": {
+      "schema": { "$ref": "#/entities/Story" },
+      "description": "Real-time shared stories"
+    },
+    "/spaces/{spaceId}/reels/{reelId}": {
+      "schema": { "$ref": "#/entities/Reel" },
+      "description": "Vertical swipe-up reels"
+    },
+    "/spaces/{spaceId}/messages/{messageId}": {
+      "schema": { "$ref": "#/entities/DirectMessage" },
+      "description": "Real-time direct messages with read receipts and shared posts"
+    }
+  }
+}

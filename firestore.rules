@@ -1,0 +1,366 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global Safety Net: Default-deny catch-all
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isSpaceMember(spaceId) {
+      return isSignedIn() &&
+             exists(/databases/$(database)/documents/spaces/$(spaceId)) &&
+             request.auth.uid in get(/databases/$(database)/documents/spaces/$(spaceId)).data.memberUids;
+    }
+
+    function isValidSpace(data) {
+      return data.ownerId is string && data.ownerId.size() >= 1 && data.ownerId.size() <= 128 &&
+             data.name is string && data.name.size() >= 1 && data.name.size() <= 60 &&
+             data.memberUids is list && data.memberUids.size() >= 1 && data.memberUids.size() <= 10 &&
+             data.memberUids[0] is string &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidProfile(data) {
+      return data.profileKey in ['rion', 'sylvita'] &&
+             data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 40 &&
+             data.username is string && data.username.size() >= 1 && data.username.size() <= 40 &&
+             data.bio is string && data.bio.size() <= 240 &&
+             data.avatarPreset is string && data.avatarPreset.size() >= 1 && data.avatarPreset.size() <= 40 &&
+             (!('avatarBase64' in data) || (data.avatarBase64 is string && data.avatarBase64.size() <= 600000)) &&
+             data.ownerUid is string && data.ownerUid.size() >= 1 && data.ownerUid.size() <= 128 &&
+             data.memberUids is list && data.memberUids.size() >= 1 && data.memberUids.size() <= 10 &&
+             data.memberUids[0] is string &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidPost(data) {
+      return data.authorKey in ['rion', 'sylvita'] &&
+             data.authorName is string && data.authorName.size() >= 1 && data.authorName.size() <= 40 &&
+             data.authorUid is string && data.authorUid.size() >= 1 && data.authorUid.size() <= 128 &&
+             data.caption is string && data.caption.size() <= 1000 &&
+             (!('location' in data) || (data.location is string && data.location.size() <= 100)) &&
+             (!('imagePreset' in data) || (data.imagePreset is string && data.imagePreset.size() <= 60)) &&
+             (!('imageBase64' in data) || (data.imageBase64 is string && data.imageBase64.size() <= 700000)) &&
+             data.likedBy is list && data.likedBy.size() <= 10 &&
+             (data.likedBy.size() == 0 || data.likedBy[0] is string) &&
+             data.commentCount is int && data.commentCount >= 0 &&
+             data.memberUids is list && data.memberUids.size() >= 1 && data.memberUids.size() <= 10 &&
+             data.memberUids[0] is string &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidComment(data) {
+      return data.postId is string && isValidId(data.postId) &&
+             data.authorKey in ['rion', 'sylvita'] &&
+             data.authorName is string && data.authorName.size() >= 1 && data.authorName.size() <= 40 &&
+             data.authorUid is string && data.authorUid.size() >= 1 && data.authorUid.size() <= 128 &&
+             data.text is string && data.text.size() >= 1 && data.text.size() <= 500 &&
+             data.memberUids is list && data.memberUids.size() >= 1 && data.memberUids.size() <= 10 &&
+             data.memberUids[0] is string &&
+             data.createdAt is timestamp && data.createdAt <= request.time;
+    }
+
+    function isValidStory(data) {
+      return data.authorKey in ['rion', 'sylvita'] &&
+             data.authorName is string && data.authorName.size() >= 1 && data.authorName.size() <= 40 &&
+             data.authorUid is string && data.authorUid.size() >= 1 && data.authorUid.size() <= 128 &&
+             data.caption is string && data.caption.size() <= 300 &&
+             (!('imagePreset' in data) || (data.imagePreset is string && data.imagePreset.size() <= 60)) &&
+             (!('imageBase64' in data) || (data.imageBase64 is string && data.imageBase64.size() <= 700000)) &&
+             data.viewedBy is list && data.viewedBy.size() <= 10 &&
+             (data.viewedBy.size() == 0 || data.viewedBy[0] is string) &&
+             data.memberUids is list && data.memberUids.size() >= 1 && data.memberUids.size() <= 10 &&
+             data.memberUids[0] is string &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidReel(data) {
+      return data.authorKey in ['rion', 'sylvita'] &&
+             data.authorName is string && data.authorName.size() >= 1 && data.authorName.size() <= 40 &&
+             data.authorUid is string && data.authorUid.size() >= 1 && data.authorUid.size() <= 128 &&
+             data.caption is string && data.caption.size() <= 500 &&
+             data.audioTitle is string && data.audioTitle.size() >= 1 && data.audioTitle.size() <= 120 &&
+             (!('imagePreset' in data) || (data.imagePreset is string && data.imagePreset.size() <= 60)) &&
+             (!('imageBase64' in data) || (data.imageBase64 is string && data.imageBase64.size() <= 700000)) &&
+             data.accentStyle in ['violet_pulse', 'blue_wave', 'rose_twilight'] &&
+             data.likedBy is list && data.likedBy.size() <= 10 &&
+             (data.likedBy.size() == 0 || data.likedBy[0] is string) &&
+             data.memberUids is list && data.memberUids.size() >= 1 && data.memberUids.size() <= 10 &&
+             data.memberUids[0] is string &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidDirectMessage(data) {
+      return data.senderKey in ['rion', 'sylvita'] &&
+             data.senderName is string && data.senderName.size() >= 1 && data.senderName.size() <= 40 &&
+             data.senderUid is string && data.senderUid.size() >= 1 && data.senderUid.size() <= 128 &&
+             data.text is string && data.text.size() <= 2000 &&
+             data.messageType in ['text', 'shared_post', 'heart_burst'] &&
+             (!('sharedPostId' in data) || (data.sharedPostId is string && data.sharedPostId.size() <= 128)) &&
+             (!('sharedPostAuthor' in data) || (data.sharedPostAuthor is string && data.sharedPostAuthor.size() <= 40)) &&
+             (!('sharedPostCaption' in data) || (data.sharedPostCaption is string && data.sharedPostCaption.size() <= 300)) &&
+             (!('sharedPostPreset' in data) || (data.sharedPostPreset is string && data.sharedPostPreset.size() <= 60)) &&
+             (!('sharedPostImageBase64' in data) || (data.sharedPostImageBase64 is string && data.sharedPostImageBase64.size() <= 500000)) &&
+             data.readBy is list && data.readBy.size() <= 10 &&
+             (data.readBy.size() == 0 || data.readBy[0] is string) &&
+             data.memberUids is list && data.memberUids.size() >= 1 && data.memberUids.size() <= 10 &&
+             data.memberUids[0] is string &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    match /spaces/{spaceId} {
+      allow get: if isSignedIn() && isValidId(spaceId) && (resource == null || request.auth.uid in existing().memberUids);
+      allow list: if isSignedIn() && request.auth.uid in existing().memberUids;
+
+      allow create: if isSignedIn() &&
+                       isValidId(spaceId) &&
+                       incoming().keys().hasAll(['ownerId', 'name', 'memberUids', 'createdAt', 'updatedAt']) &&
+                       incoming().keys().hasOnly(['ownerId', 'name', 'memberUids', 'createdAt', 'updatedAt']) &&
+                       incoming().ownerId == request.auth.uid &&
+                       request.auth.uid in incoming().memberUids &&
+                       isValidSpace(incoming());
+
+      allow update: if isSignedIn() &&
+                       isValidId(spaceId) &&
+                       isValidSpace(incoming()) &&
+                       incoming().ownerId == existing().ownerId &&
+                       incoming().createdAt == existing().createdAt && (
+                         (request.auth.uid in existing().memberUids &&
+                          incoming().diff(existing()).affectedKeys().hasOnly(['name', 'memberUids', 'updatedAt'])) ||
+                         (incoming().diff(existing()).affectedKeys().hasOnly(['memberUids', 'updatedAt']) &&
+                          request.auth.uid in incoming().memberUids &&
+                          incoming().memberUids.hasAll(existing().memberUids))
+                       );
+
+      allow delete: if false;
+
+      match /profiles/{profileId} {
+        allow get: if isSignedIn() && isValidId(spaceId) && isValidId(profileId) &&
+                      (resource == null ? isSpaceMember(spaceId) : request.auth.uid in existing().memberUids);
+        allow list: if isSignedIn() && isValidId(spaceId) && request.auth.uid in existing().memberUids;
+
+        allow create: if isSignedIn() &&
+                         isValidId(spaceId) &&
+                         isValidId(profileId) &&
+                         incoming().keys().hasAll(['profileKey', 'displayName', 'username', 'bio', 'avatarPreset', 'ownerUid', 'memberUids', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['profileKey', 'displayName', 'username', 'bio', 'avatarPreset', 'avatarBase64', 'ownerUid', 'memberUids', 'createdAt', 'updatedAt']) &&
+                         isValidProfile(incoming()) &&
+                         request.auth.uid in incoming().memberUids &&
+                         isSpaceMember(spaceId);
+
+        allow update: if isSignedIn() &&
+                         isValidId(spaceId) &&
+                         isValidId(profileId) &&
+                         isValidProfile(incoming()) &&
+                         request.auth.uid in existing().memberUids &&
+                         incoming().profileKey == existing().profileKey &&
+                         incoming().createdAt == existing().createdAt && (
+                           incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'bio', 'avatarPreset', 'avatarBase64', 'ownerUid', 'updatedAt']) ||
+                           (incoming().diff(existing()).affectedKeys().hasOnly(['memberUids', 'updatedAt']) &&
+                            incoming().memberUids.hasAll(existing().memberUids))
+                         );
+
+        allow delete: if false;
+      }
+
+      match /posts/{postId} {
+        allow get: if isSignedIn() && isValidId(spaceId) && isValidId(postId) && request.auth.uid in existing().memberUids;
+        allow list: if isSignedIn() && isValidId(spaceId) && request.auth.uid in existing().memberUids;
+
+        allow create: if isSignedIn() &&
+                         isValidId(spaceId) &&
+                         isValidId(postId) &&
+                         incoming().keys().hasAll(['authorKey', 'authorName', 'authorUid', 'caption', 'likedBy', 'commentCount', 'memberUids', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['authorKey', 'authorName', 'authorUid', 'caption', 'location', 'imagePreset', 'imageBase64', 'likedBy', 'commentCount', 'memberUids', 'createdAt', 'updatedAt']) &&
+                         isValidPost(incoming()) &&
+                         incoming().authorUid == request.auth.uid &&
+                         request.auth.uid in incoming().memberUids &&
+                         isSpaceMember(spaceId);
+
+        allow update: if isSignedIn() &&
+                         isValidId(spaceId) &&
+                         isValidId(postId) &&
+                         isValidPost(incoming()) &&
+                         request.auth.uid in existing().memberUids &&
+                         incoming().authorKey == existing().authorKey &&
+                         incoming().authorUid == existing().authorUid &&
+                         incoming().createdAt == existing().createdAt && (
+                           incoming().diff(existing()).affectedKeys().hasOnly(['likedBy', 'updatedAt']) ||
+                           incoming().diff(existing()).affectedKeys().hasOnly(['commentCount', 'updatedAt']) ||
+                           (incoming().authorUid == request.auth.uid &&
+                            incoming().diff(existing()).affectedKeys().hasOnly(['caption', 'location', 'updatedAt'])) ||
+                           (incoming().diff(existing()).affectedKeys().hasOnly(['memberUids', 'updatedAt']) &&
+                            incoming().memberUids.hasAll(existing().memberUids))
+                         );
+
+        allow delete: if isSignedIn() &&
+                         isValidId(spaceId) &&
+                         isValidId(postId) &&
+                         request.auth.uid in existing().memberUids &&
+                         existing().authorUid == request.auth.uid;
+
+        match /comments/{commentId} {
+          allow get: if isSignedIn() && isValidId(spaceId) && isValidId(postId) && isValidId(commentId) && request.auth.uid in existing().memberUids;
+          allow list: if isSignedIn() && isValidId(spaceId) && isValidId(postId) && request.auth.uid in existing().memberUids;
+
+          allow create: if isSignedIn() &&
+                           isValidId(spaceId) &&
+                           isValidId(postId) &&
+                           isValidId(commentId) &&
+                           incoming().keys().hasAll(['postId', 'authorKey', 'authorName', 'authorUid', 'text', 'memberUids', 'createdAt']) &&
+                           incoming().keys().hasOnly(['postId', 'authorKey', 'authorName', 'authorUid', 'text', 'memberUids', 'createdAt']) &&
+                           isValidComment(incoming()) &&
+                           incoming().postId == postId &&
+                           incoming().authorUid == request.auth.uid &&
+                           request.auth.uid in incoming().memberUids &&
+                           exists(/databases/$(database)/documents/spaces/$(spaceId)/posts/$(postId)) &&
+                           isSpaceMember(spaceId);
+
+          allow update: if isSignedIn() &&
+                           isValidId(spaceId) &&
+                           isValidId(postId) &&
+                           isValidId(commentId) &&
+                           isValidComment(incoming()) &&
+                           request.auth.uid in existing().memberUids &&
+                           incoming().postId == existing().postId &&
+                           incoming().authorUid == existing().authorUid &&
+                           incoming().createdAt == existing().createdAt &&
+                           incoming().diff(existing()).affectedKeys().hasOnly(['memberUids']) &&
+                           incoming().memberUids.hasAll(existing().memberUids);
+
+          allow delete: if isSignedIn() &&
+                           isValidId(spaceId) &&
+                           isValidId(postId) &&
+                           isValidId(commentId) &&
+                           request.auth.uid in existing().memberUids &&
+                           existing().authorUid == request.auth.uid;
+        }
+      }
+
+      match /stories/{storyId} {
+        allow get: if isSignedIn() && isValidId(spaceId) && isValidId(storyId) && request.auth.uid in existing().memberUids;
+        allow list: if isSignedIn() && isValidId(spaceId) && request.auth.uid in existing().memberUids;
+
+        allow create: if isSignedIn() &&
+                         isValidId(spaceId) &&
+                         isValidId(storyId) &&
+                         incoming().keys().hasAll(['authorKey', 'authorName', 'authorUid', 'caption', 'viewedBy', 'memberUids', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['authorKey', 'authorName', 'authorUid', 'caption', 'imagePreset', 'imageBase64', 'viewedBy', 'memberUids', 'createdAt', 'updatedAt']) &&
+                         isValidStory(incoming()) &&
+                         incoming().authorUid == request.auth.uid &&
+                         request.auth.uid in incoming().memberUids &&
+                         isSpaceMember(spaceId);
+
+        allow update: if isSignedIn() &&
+                         isValidId(spaceId) &&
+                         isValidId(storyId) &&
+                         isValidStory(incoming()) &&
+                         request.auth.uid in existing().memberUids &&
+                         incoming().authorKey == existing().authorKey &&
+                         incoming().authorUid == existing().authorUid &&
+                         incoming().createdAt == existing().createdAt && (
+                           incoming().diff(existing()).affectedKeys().hasOnly(['viewedBy', 'updatedAt']) ||
+                           (incoming().diff(existing()).affectedKeys().hasOnly(['memberUids', 'updatedAt']) &&
+                            incoming().memberUids.hasAll(existing().memberUids))
+                         );
+
+        allow delete: if isSignedIn() &&
+                         isValidId(spaceId) &&
+                         isValidId(storyId) &&
+                         request.auth.uid in existing().memberUids &&
+                         existing().authorUid == request.auth.uid;
+      }
+
+      match /reels/{reelId} {
+        allow get: if isSignedIn() && isValidId(spaceId) && isValidId(reelId) && request.auth.uid in existing().memberUids;
+        allow list: if isSignedIn() && isValidId(spaceId) && request.auth.uid in existing().memberUids;
+
+        allow create: if isSignedIn() &&
+                         isValidId(spaceId) &&
+                         isValidId(reelId) &&
+                         incoming().keys().hasAll(['authorKey', 'authorName', 'authorUid', 'caption', 'audioTitle', 'accentStyle', 'likedBy', 'memberUids', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['authorKey', 'authorName', 'authorUid', 'caption', 'audioTitle', 'imagePreset', 'imageBase64', 'accentStyle', 'likedBy', 'memberUids', 'createdAt', 'updatedAt']) &&
+                         isValidReel(incoming()) &&
+                         incoming().authorUid == request.auth.uid &&
+                         request.auth.uid in incoming().memberUids &&
+                         isSpaceMember(spaceId);
+
+        allow update: if isSignedIn() &&
+                         isValidId(spaceId) &&
+                         isValidId(reelId) &&
+                         isValidReel(incoming()) &&
+                         request.auth.uid in existing().memberUids &&
+                         incoming().authorKey == existing().authorKey &&
+                         incoming().authorUid == existing().authorUid &&
+                         incoming().createdAt == existing().createdAt && (
+                           incoming().diff(existing()).affectedKeys().hasOnly(['likedBy', 'updatedAt']) ||
+                           (incoming().diff(existing()).affectedKeys().hasOnly(['memberUids', 'updatedAt']) &&
+                            incoming().memberUids.hasAll(existing().memberUids))
+                         );
+
+        allow delete: if isSignedIn() &&
+                         isValidId(spaceId) &&
+                         isValidId(reelId) &&
+                         request.auth.uid in existing().memberUids &&
+                         existing().authorUid == request.auth.uid;
+      }
+
+      match /messages/{messageId} {
+        allow get: if isSignedIn() && isValidId(spaceId) && isValidId(messageId) && request.auth.uid in existing().memberUids;
+        allow list: if isSignedIn() && isValidId(spaceId) && request.auth.uid in existing().memberUids;
+
+        allow create: if isSignedIn() &&
+                         isValidId(spaceId) &&
+                         isValidId(messageId) &&
+                         incoming().keys().hasAll(['senderKey', 'senderName', 'senderUid', 'text', 'messageType', 'readBy', 'memberUids', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['senderKey', 'senderName', 'senderUid', 'text', 'messageType', 'sharedPostId', 'sharedPostAuthor', 'sharedPostCaption', 'sharedPostPreset', 'sharedPostImageBase64', 'readBy', 'memberUids', 'createdAt', 'updatedAt']) &&
+                         isValidDirectMessage(incoming()) &&
+                         incoming().senderUid == request.auth.uid &&
+                         request.auth.uid in incoming().memberUids &&
+                         isSpaceMember(spaceId);
+
+        allow update: if isSignedIn() &&
+                         isValidId(spaceId) &&
+                         isValidId(messageId) &&
+                         isValidDirectMessage(incoming()) &&
+                         request.auth.uid in existing().memberUids &&
+                         incoming().senderKey == existing().senderKey &&
+                         incoming().senderUid == existing().senderUid &&
+                         incoming().createdAt == existing().createdAt && (
+                           incoming().diff(existing()).affectedKeys().hasOnly(['readBy', 'updatedAt']) ||
+                           (incoming().diff(existing()).affectedKeys().hasOnly(['memberUids', 'updatedAt']) &&
+                            incoming().memberUids.hasAll(existing().memberUids))
+                         );
+
+        allow delete: if isSignedIn() &&
+                         isValidId(spaceId) &&
+                         isValidId(messageId) &&
+                         request.auth.uid in existing().memberUids &&
+                         existing().senderUid == request.auth.uid;
+      }
+    }
+  }
+}

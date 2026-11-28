@@ -1,0 +1,6 @@
+{
+  "name": "Our Space",
+  "description": "A private Instagram-style social app for Rion and Sylvita with real-time shared feed, stories, reels, and direct messages.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
